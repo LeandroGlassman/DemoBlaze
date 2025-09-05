@@ -14,6 +14,7 @@ export class HomePage {
   readonly contactLink: Locator;
   readonly welcomeLink: Locator;
   readonly loginModal: Locator;
+  readonly signUpModal: Locator;
   readonly contactModal: Locator;
 
   constructor(page: Page) {
@@ -30,6 +31,7 @@ export class HomePage {
     this.contactLink = page.getByRole('link', { name: 'Contact' });
     this.welcomeLink = page.getByRole('link', { name: 'Welcome' });
     this.loginModal = page.getByRole('dialog', { name: 'Log in' });
+    this.signUpModal = page.getByRole('dialog', { name: 'Sign up' });
     this.contactModal = page.getByRole('dialog', { name: 'New message' });
   }
 
@@ -65,19 +67,23 @@ export class HomePage {
 
   async selectProduct(productName: string) {
     await this.page.locator(`a:has-text("${productName}")`).click();
+    await this.page.waitForLoadState('networkidle');
   }
 
   async selectFirstProduct() {
     await this.productCards.first().locator('a').first().click();
+    await this.page.waitForLoadState('networkidle');
   }
 
   async addProductToCart(productName: string) {
     await this.selectProduct(productName);
+    await this.page.getByRole('link', { name: 'Add to cart' }).waitFor({ state: 'visible' });
     await this.page.getByRole('link', { name: 'Add to cart' }).click();
   }
 
   async addFirstProductToCart() {
     await this.selectFirstProduct();
+    await this.page.getByRole('link', { name: 'Add to cart' }).waitFor({ state: 'visible' });
     await this.page.getByRole('link', { name: 'Add to cart' }).click();
   }
 
@@ -88,6 +94,11 @@ export class HomePage {
   async goToLogin() {
     await this.loginLink.click();
     await this.loginModal.waitFor({ state: 'visible' });
+  }
+
+  async goToSignUp() {
+    await this.signupLink.click();
+    await this.signUpModal.waitFor({ state: 'visible' });
   }
 
   async goToContact() {

@@ -24,13 +24,18 @@ test.describe('Purchase Flow Tests', () => {
         
         // Handle "Add to cart" alert (basic browser alert)
         homePage.page.on('dialog', async dialog => {
-            if (dialog.message().includes('Product added')) {
+            if (dialog.message().includes('Product added') || dialog.type() === 'alert') {
                 await dialog.accept();
             }
         });
         
-        // Add product to cart
+        // Add product to cart and wait for alert
+        const alertPromise = homePage.page.waitForEvent('dialog');
         await homePage.addFirstProductToCart();
+        await alertPromise; // Wait for alert to be handled
+        
+        // Wait for cart to update before checking
+        await homePage.page.waitForTimeout(2000);
         
         // Navigate to cart and verify product
         await homePage.goToCart();

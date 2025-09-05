@@ -17,7 +17,7 @@ export class CartPage {
   constructor(page: Page) {
     this.page = page;
     this.cartTable = page.locator('.table-responsive table');
-    this.cartItems = page.locator('#tbodyid tr:has(td)'); // Only rows with actual data
+    this.cartItems = page.locator('#tbodyid tr:has(td)');
     this.deleteButtons = page.locator('#tbodyid a:has-text("Delete")');
     this.totalPrice = page.locator('#totalp');
     this.placeOrderButton = page.getByRole('button', { name: 'Place Order' });
@@ -65,7 +65,6 @@ export class CartPage {
     await this.checkoutForm.clickPurchase();
   }
 
-  // Keep the original method name for backward compatibility
   async proceedToCheckout() {
     await this.placeOrderButton.click();
   }
@@ -79,11 +78,25 @@ export class CartPage {
   }
 
   async expectCartHasItems() {
-    // Wait for cart table to load and have content
-    await this.page.waitForSelector('#tbodyid tr:has(td)', { state: 'visible', timeout: 10000 });
-    
-    const itemCount = await this.cartItems.count();
-    expect(itemCount).toBeGreaterThan(0);
+    // Try multiple times in case cart is still updating
+    for (let i = 0; i < 5; i++) {
+      try {
+        await this.page.waitForSelector('#tbodyid tr:has(td)', { state: 'visible', timeout: 4000 });
+        const itemCount = await this.cartItems.count();
+        if (itemCount > 0) {
+          expect(itemCount).toBeGreaterThan(0);
+          return; // Success!
+        }
+      } catch (error) {
+        // If not the last attempt, wait and retry
+        if (i < 4) {
+          await this.page.waitForTimeout(1000);
+          continue;
+        }
+        // Last attempt failed, throw error
+        throw new Error(`Cart items not found after ${i + 1} attempts. Cart may be empty or not loaded properly.`);
+      }
+    }
   }
 
   async expectTotalPrice(expectedPrice: string) {

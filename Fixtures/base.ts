@@ -3,6 +3,7 @@ import { CartPage } from '../Pages/CartPage';
 import { CheckoutForm } from '../Pages/CheckoutForm';
 import { HomePage } from '../Pages/HomePage';
 import { LoginForm } from '../Pages/LoginForm';
+import { SignUpForm } from '../Pages/SignUpForm';
 import { ContactForm } from '../Pages/ContactForm';
 import { ProductDetailsPage } from '../Pages/ProductDetailsPage';
 
@@ -13,6 +14,7 @@ type MyFixtures = {
   checkoutForm: CheckoutForm;
   homePage: HomePage;
   loginForm: LoginForm;
+  signUpForm: SignUpForm;
   productDetailsPage: ProductDetailsPage;
   contactForm : ContactForm;
 };
@@ -36,6 +38,11 @@ export const test = base.extend<MyFixtures>({
   loginForm: async ({ page }, use) => {
     const loginForm = new LoginForm(page);
     await use(loginForm);
+  },
+
+  signUpForm: async ({ page }, use) => {
+    const signUpForm = new SignUpForm(page);
+    await use(signUpForm);
   },
 
   contactForm: async ({ page }, use) => {
