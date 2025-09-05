@@ -12,6 +12,7 @@ export class HomePage {
   readonly loginLink: Locator;
   readonly signupLink: Locator;
   readonly contactLink: Locator;
+  readonly welcomeLink: Locator;
   readonly loginModal: Locator;
   readonly contactModal: Locator;
 
@@ -27,6 +28,7 @@ export class HomePage {
     this.loginLink = page.getByRole('link', { name: 'Log in' });
     this.signupLink = page.getByRole('link', { name: 'Sign up' });
     this.contactLink = page.getByRole('link', { name: 'Contact' });
+    this.welcomeLink = page.getByRole('link', { name: 'Welcome' });
     this.loginModal = page.getByRole('dialog', { name: 'Log in' });
     this.contactModal = page.getByRole('dialog', { name: 'New message' });
   }
@@ -85,5 +87,14 @@ export class HomePage {
 
   async getProductCount(): Promise<number> {
     return await this.productCards.count();
+  }
+
+  async expectUserLoggedIn() {
+    await expect(this.welcomeLink).toBeVisible();
+  }
+
+  async expectUserNotLoggedIn() {
+    await expect(this.loginLink).toBeVisible();
+    await expect(this.welcomeLink).not.toBeVisible();
   }
 }

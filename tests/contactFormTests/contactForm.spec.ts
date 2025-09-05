@@ -1,7 +1,6 @@
 import { test, expect } from '../../Fixtures/base';
 
 test.describe('Contact Form Tests', () => {
-    const baseUrl = 'https://www.demoblaze.com';
     const testUser = "123";
     const testPassword = "123";
     const contactEmail = "JohnDoe@example.com";
@@ -14,7 +13,7 @@ test.describe('Contact Form Tests', () => {
         
         await homePage.goToLogin();
         await loginForm.login(testUser, testPassword);
-        await expect(homePage.page.locator('#nameofuser')).toBeVisible();
+        await homePage.expectUserLoggedIn();
         
         await contactForm.openModal();
         await contactForm.fillMessageInfo(contactEmail, contactName, contactMessage);
