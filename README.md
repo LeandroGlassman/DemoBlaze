@@ -20,7 +20,7 @@ The framework follows the Page Object Model pattern with custom fixtures for cle
 
 1. **Clone the repository:**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/LeandroGlassman/DemoBlaze.git
    cd Automation
    ```
 
