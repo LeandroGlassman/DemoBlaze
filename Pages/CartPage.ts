@@ -1,4 +1,5 @@
 import { Page, Locator, expect } from '@playwright/test';
+import { CheckoutForm } from './CheckoutForm';
 
 export class CartPage {
   readonly page: Page;
@@ -6,23 +7,34 @@ export class CartPage {
   readonly deleteButtons: Locator;
   readonly totalPrice: Locator;
   readonly placeOrderButton: Locator;
-  readonly emptyCartMessage: Locator;
+  readonly cartTable: Locator;
+  readonly productImages: Locator;
+  readonly productTitles: Locator;
+  readonly productPrices: Locator;
+  
+  readonly checkoutForm: CheckoutForm;
 
   constructor(page: Page) {
     this.page = page;
+    this.cartTable = page.locator('.table-responsive table');
     this.cartItems = page.locator('#tbodyid tr');
-    this.deleteButtons = page.locator('a:has-text("Delete")');
+    this.deleteButtons = page.locator('#tbodyid a:has-text("Delete")');
     this.totalPrice = page.locator('#totalp');
-    this.placeOrderButton = page.locator('button:has-text("Place Order")');
-    this.emptyCartMessage = page.locator('text=Your cart is empty');
+    this.placeOrderButton = page.getByRole('button', { name: 'Place Order' });
+    this.productImages = page.locator('#tbodyid img');
+    this.productTitles = page.locator('#tbodyid td:nth-child(2)');
+    this.productPrices = page.locator('#tbodyid td:nth-child(3)');
+    
+    this.checkoutForm = new CheckoutForm(page);
   }
 
   async goto() {
-    await this.page.goto('/cart.html');
+    await this.page.goto('/');
+    await this.page.locator('a:has-text("Cart")').click();
   }
 
   async removeItem(itemName: string) {
-    const row = this.page.locator(`tr:has-text("${itemName}")`);
+    const row = this.page.locator(`#tbodyid tr:has-text("${itemName}")`);
     await row.locator('a:has-text("Delete")').click();
   }
 
@@ -30,15 +42,54 @@ export class CartPage {
     return await this.totalPrice.textContent() || '';
   }
 
+  async openCheckoutForm() {
+    await this.placeOrderButton.click();
+    await this.page.locator('#orderModal').waitFor({ state: 'visible' });
+  }
+
+  async completeCheckout(orderDetails: {
+    name: string;
+    country: string;
+    city: string;
+    creditCard: string;
+    month: string;
+    year: string;
+  }) {
+    await this.openCheckoutForm();
+    await this.checkoutForm.checkoutName.fill(orderDetails.name);
+    await this.checkoutForm.checkoutCountry.fill(orderDetails.country);
+    await this.checkoutForm.checkoutCity.fill(orderDetails.city);
+    await this.checkoutForm.checkoutCard.fill(orderDetails.creditCard);
+    await this.checkoutForm.checkoutMonth.fill(orderDetails.month);
+    await this.checkoutForm.checkoutYear.fill(orderDetails.year);
+    await this.checkoutForm.clickPurchase();
+  }
+
+  // Keep the original method name for backward compatibility
   async proceedToCheckout() {
     await this.placeOrderButton.click();
   }
 
   async expectItemInCart(itemName: string) {
-    await expect(this.page.locator(`text=${itemName}`)).toBeVisible();
+    await expect(this.page.locator(`#tbodyid:has-text("${itemName}")`)).toBeVisible();
   }
 
   async expectCartIsEmpty() {
     await expect(this.cartItems).toHaveCount(0);
+  }
+
+  async expectTotalPrice(expectedPrice: string) {
+    await expect(this.totalPrice).toHaveText(expectedPrice);
+  }
+
+  async getCartItemCount(): Promise<number> {
+    return await this.cartItems.count();
+  }
+
+  async getItemDetails(itemName: string): Promise<{ title: string; price: string }> {
+    const row = this.page.locator(`#tbodyid tr:has-text("${itemName}")`);
+    const title = await row.locator('td:nth-child(2)').textContent() || '';
+    const price = await row.locator('td:nth-child(3)').textContent() || '';
+    return { title, price };
   }
 }

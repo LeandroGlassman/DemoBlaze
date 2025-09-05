@@ -1,18 +1,20 @@
 import { test as base } from '@playwright/test';
 import { CartPage } from '../Pages/CartPage';
-import { CheckoutPage } from '../Pages/CheckoutPage';
+import { CheckoutForm } from '../Pages/CheckoutForm';
 import { HomePage } from '../Pages/HomePage';
-import { LoginPage } from '../Pages/LoginForm';
+import { LoginForm } from '../Pages/LoginForm';
+import { ContactForm } from '../Pages/ContactForm';
 import { ProductDetailsPage } from '../Pages/ProductDetailsPage';
 
 //fixtures in Playwright help us write less code, 
 //keep tests clean, and ensure reliable, reusable setups.
 type MyFixtures = {
   cartPage: CartPage;
-  checkoutPage: CheckoutPage;
+  checkoutForm: CheckoutForm;
   homePage: HomePage;
-  loginPage: LoginPage;
+  loginForm: LoginForm;
   productDetailsPage: ProductDetailsPage;
+  contactForm : ContactForm;
 };
 
 export const test = base.extend<MyFixtures>({
@@ -21,8 +23,8 @@ export const test = base.extend<MyFixtures>({
     await use(cartPage);
   },
 
-  checkoutPage: async ({ page }, use) => {
-    const checkoutPage = new CheckoutPage(page);
+  checkoutForm: async ({ page }, use) => {
+    const checkoutPage = new CheckoutForm(page);
     await use(checkoutPage);
   },
 
@@ -31,15 +33,20 @@ export const test = base.extend<MyFixtures>({
     await use(homePage);
   },
 
-  loginPage: async ({ page }, use) => {
-    const loginPage = new LoginPage(page);
-    await use(loginPage);
+  loginForm: async ({ page }, use) => {
+    const loginForm = new LoginForm(page);
+    await use(loginForm);
+  },
+
+  contactForm: async ({ page }, use) => {
+    const contactForm = new ContactForm(page);
+    await use(contactForm);
   },
 
   productDetailsPage: async ({ page }, use) => {
     const productDetailsPage = new ProductDetailsPage(page);
     await use(productDetailsPage);
-  },
+  }
 });
 
 export { expect } from '@playwright/test';

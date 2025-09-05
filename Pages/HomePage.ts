@@ -11,6 +11,7 @@ export class HomePage {
   readonly cartLink: Locator;
   readonly loginLink: Locator;
   readonly signupLink: Locator;
+  readonly contactLink: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -23,10 +24,11 @@ export class HomePage {
     this.cartLink = page.getByRole('link', { name: 'Cart' }); 
     this.loginLink = page.getByRole('link', { name: 'Log in' });
     this.signupLink = page.getByRole('link', { name: 'Sign up' });
+    this.contactLink = page.getByRole('link', { name: 'Contact' });
   }
 
-  async goto() {
-    await this.page.goto('/');
+  async goto(url : string) {
+    await this.page.goto(url);
   }
 
   async selectCategory(category: 'Phones' | 'Laptops' | 'Monitors') {
@@ -53,6 +55,10 @@ export class HomePage {
 
   async goToLogin() {
     await this.loginLink.click();
+  }
+
+  async goToContact() {
+    await this.contactLink.click();
   }
 
   async expectProductsVisible() {

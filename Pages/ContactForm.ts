@@ -1,6 +1,6 @@
 import { Page, Locator, expect } from '@playwright/test';
 
-export class LoginPage {
+export class ContactForm {
   readonly page: Page;
   readonly contactEmail: Locator;
   readonly contactName: Locator;
@@ -19,10 +19,13 @@ export class LoginPage {
     await this.page.goto('/login');
   }
 
-  async sendMessage(contactEmail: string, contactName: string, contactMessage: string) {
+  async fillMessageInfo(contactEmail: string, contactName: string, contactMessage: string) {
     await this.contactEmail.fill(contactEmail);
     await this.contactName.fill(contactName);
     await this.contactMessage.fill(contactMessage);
+  }
+
+  async clickSendMessage() {
     await this.sendMessageButton.click();
   }
 }
