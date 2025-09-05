@@ -12,6 +12,8 @@ export class HomePage {
   readonly loginLink: Locator;
   readonly signupLink: Locator;
   readonly contactLink: Locator;
+  readonly loginModal: Locator;
+  readonly contactModal: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -25,10 +27,24 @@ export class HomePage {
     this.loginLink = page.getByRole('link', { name: 'Log in' });
     this.signupLink = page.getByRole('link', { name: 'Sign up' });
     this.contactLink = page.getByRole('link', { name: 'Contact' });
+    this.loginModal = page.getByRole('dialog', { name: 'Log in' });
+    this.contactModal = page.getByRole('dialog', { name: 'New message' });
   }
 
-  async goto(url : string) {
-    await this.page.goto(url);
+  async goto(url?: string) {
+    const targetUrl = url || '/';
+    try {
+      await this.page.goto(targetUrl, {
+        waitUntil: 'networkidle',
+        timeout: 60000
+      });
+    } catch (error) {
+      // Retry with different wait strategy
+      await this.page.goto(targetUrl, {
+        waitUntil: 'load',
+        timeout: 60000
+      });
+    }
   }
 
   async selectCategory(category: 'Phones' | 'Laptops' | 'Monitors') {
@@ -55,10 +71,12 @@ export class HomePage {
 
   async goToLogin() {
     await this.loginLink.click();
+    await this.loginModal.waitFor({ state: 'visible' });
   }
 
   async goToContact() {
     await this.contactLink.click();
+    await this.contactModal.waitFor({ state: 'visible' });
   }
 
   async expectProductsVisible() {
