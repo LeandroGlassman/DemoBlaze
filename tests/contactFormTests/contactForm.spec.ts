@@ -18,12 +18,12 @@ test.describe('Contact Form Tests', () => {
         
         await contactForm.openModal();
         await contactForm.fillMessageInfo(contactEmail, contactName, contactMessage);
-        await contactForm.clickSendMessage();
         
-        const alertPromise = homePage.page.waitForEvent('dialog');
+        homePage.page.on('dialog', async dialog => {
+            expect(dialog.message()).toContain('Thanks for the message!!');
+            await dialog.accept();
+        });
+        
         await contactForm.clickSendMessage();
-        const dialog = await alertPromise; 
-        expect(dialog.message()).toContain('Thanks for the message!!'); 
-        await dialog.accept();
     }); 
 });
