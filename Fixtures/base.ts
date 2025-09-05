@@ -5,7 +5,6 @@ import { HomePage } from '../Pages/HomePage';
 import { LoginForm } from '../Pages/LoginForm';
 import { SignUpForm } from '../Pages/SignUpForm';
 import { ContactForm } from '../Pages/ContactForm';
-import { ProductDetailsPage } from '../Pages/ProductDetailsPage';
 
 //fixtures in Playwright help us write less code, 
 //keep tests clean, and ensure reliable, reusable setups.
@@ -15,7 +14,6 @@ type MyFixtures = {
   homePage: HomePage;
   loginForm: LoginForm;
   signUpForm: SignUpForm;
-  productDetailsPage: ProductDetailsPage;
   contactForm : ContactForm;
 };
 
@@ -48,11 +46,6 @@ export const test = base.extend<MyFixtures>({
   contactForm: async ({ page }, use) => {
     const contactForm = new ContactForm(page);
     await use(contactForm);
-  },
-
-  productDetailsPage: async ({ page }, use) => {
-    const productDetailsPage = new ProductDetailsPage(page);
-    await use(productDetailsPage);
   }
 });
 
