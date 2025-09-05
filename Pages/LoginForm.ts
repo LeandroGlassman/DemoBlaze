@@ -9,10 +9,9 @@ export class LoginPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.usernameInput = page.locator('#username');
-    this.passwordInput = page.locator('#password');
-    this.loginButton = page.locator('button[type="submit"]');
-    this.errorMessage = page.locator('.error-message');
+    this.usernameInput = page.locator('#loginusername');
+    this.passwordInput = page.locator('#loginpassword');
+    this.loginButton = page.getByRole('button', { name: 'Log in' });
   }
 
   async goto() {

@@ -2,7 +2,7 @@ import { test as base } from '@playwright/test';
 import { CartPage } from '../Pages/CartPage';
 import { CheckoutPage } from '../Pages/CheckoutPage';
 import { HomePage } from '../Pages/HomePage';
-import { LoginPage } from '../Pages/LoginPage';
+import { LoginPage } from '../Pages/LoginForm';
 import { ProductDetailsPage } from '../Pages/ProductDetailsPage';
 
 //fixtures in Playwright help us write less code, 

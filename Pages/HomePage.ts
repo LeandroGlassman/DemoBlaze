@@ -14,15 +14,15 @@ export class HomePage {
 
   constructor(page: Page) {
     this.page = page;
-    this.phonesCategory = page.locator('a:has-text("Phones")');
-    this.laptopsCategory = page.locator('a:has-text("Laptops")');
-    this.monitorsCategory = page.locator('a:has-text("Monitors")');
+    this.phonesCategory = page.getByRole('link', { name: 'Phones' });
+    this.laptopsCategory = page.getByRole('link', { name: 'Laptops' });
+    this.monitorsCategory = page.getByRole('link', { name: 'Monitors' });
     this.productCards = page.locator('.card');
     this.nextButton = page.locator('#next2');
     this.previousButton = page.locator('#prev2');
-    this.cartLink = page.locator('a:has-text("Cart")');
-    this.loginLink = page.locator('a:has-text("Log in")');
-    this.signupLink = page.locator('a:has-text("Sign up")');
+    this.cartLink = page.getByRole('link', { name: 'Cart' }); 
+    this.loginLink = page.getByRole('link', { name: 'Log in' });
+    this.signupLink = page.getByRole('link', { name: 'Sign up' });
   }
 
   async goto() {
