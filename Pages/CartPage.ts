@@ -17,7 +17,7 @@ export class CartPage {
   constructor(page: Page) {
     this.page = page;
     this.cartTable = page.locator('.table-responsive table');
-    this.cartItems = page.locator('#tbodyid tr');
+    this.cartItems = page.locator('#tbodyid tr:has(td)'); // Only rows with actual data
     this.deleteButtons = page.locator('#tbodyid a:has-text("Delete")');
     this.totalPrice = page.locator('#totalp');
     this.placeOrderButton = page.getByRole('button', { name: 'Place Order' });
@@ -78,8 +78,25 @@ export class CartPage {
     await expect(this.cartItems).toHaveCount(0);
   }
 
+  async expectCartHasItems() {
+    // Wait for cart table to load and have content
+    await this.page.waitForSelector('#tbodyid tr:has(td)', { state: 'visible', timeout: 10000 });
+    
+    const itemCount = await this.cartItems.count();
+    expect(itemCount).toBeGreaterThan(0);
+  }
+
   async expectTotalPrice(expectedPrice: string) {
     await expect(this.totalPrice).toHaveText(expectedPrice);
+  }
+
+  async expectProductInCart(productName: string) {
+    await expect(this.page.locator(`#tbodyid:has-text("${productName}")`)).toBeVisible();
+  }
+
+  async openPlaceOrderModal() {
+    await this.placeOrderButton.click();
+    await this.page.getByRole('dialog', { name: 'Place order' }).waitFor({ state: 'visible' });
   }
 
   async getCartItemCount(): Promise<number> {

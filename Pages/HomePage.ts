@@ -24,7 +24,7 @@ export class HomePage {
     this.productCards = page.locator('.card');
     this.nextButton = page.locator('#next2');
     this.previousButton = page.locator('#prev2');
-    this.cartLink = page.getByRole('link', { name: 'Cart' }); 
+    this.cartLink = page.getByRole('link', { name: 'Cart', exact: true }); 
     this.loginLink = page.getByRole('link', { name: 'Log in' });
     this.signupLink = page.getByRole('link', { name: 'Sign up' });
     this.contactLink = page.getByRole('link', { name: 'Contact' });
@@ -65,6 +65,20 @@ export class HomePage {
 
   async selectProduct(productName: string) {
     await this.page.locator(`a:has-text("${productName}")`).click();
+  }
+
+  async selectFirstProduct() {
+    await this.productCards.first().locator('a').first().click();
+  }
+
+  async addProductToCart(productName: string) {
+    await this.selectProduct(productName);
+    await this.page.getByRole('link', { name: 'Add to cart' }).click();
+  }
+
+  async addFirstProductToCart() {
+    await this.selectFirstProduct();
+    await this.page.getByRole('link', { name: 'Add to cart' }).click();
   }
 
   async goToCart() {
