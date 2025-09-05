@@ -35,6 +35,7 @@ export class SignUpForm {
     await this.page.waitForLoadState('networkidle');
   }
 
+  // Generate a random user using TestUserDDMMYYYYHHMMSS format
   generateRandomUser(): { username: string; password: string } {
     const now = new Date();
     const day = now.getDate().toString().padStart(2, '0');

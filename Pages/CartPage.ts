@@ -11,6 +11,9 @@ export class CartPage {
   readonly productImages: Locator;
   readonly productTitles: Locator;
   readonly productPrices: Locator;
+  readonly cartLink: Locator;
+  readonly placeOrderModal: Locator;
+  readonly cartItemsSelector: string;
   
   readonly checkoutForm: CheckoutForm;
 
@@ -24,17 +27,20 @@ export class CartPage {
     this.productImages = page.locator('#tbodyid img');
     this.productTitles = page.locator('#tbodyid td:nth-child(2)');
     this.productPrices = page.locator('#tbodyid td:nth-child(3)');
+    this.cartLink = page.getByRole('link', { name: 'Cart', exact: true });
+    this.placeOrderModal = page.getByRole('dialog', { name: 'Place order' });
+    this.cartItemsSelector = '#tbodyid tr:has(td)';
     
     this.checkoutForm = new CheckoutForm(page);
   }
 
   async goto() {
     await this.page.goto('/');
-    await this.page.locator('a:has-text("Cart")').click();
+    await this.cartLink.click();
   }
 
   async removeItem(itemName: string) {
-    const row = this.page.locator(`#tbodyid tr:has-text("${itemName}")`);
+    const row = this.getItemLocator(itemName);
     await row.locator('a:has-text("Delete")').click();
   }
 
@@ -70,7 +76,7 @@ export class CartPage {
   }
 
   async expectItemInCart(itemName: string) {
-    await expect(this.page.locator(`#tbodyid:has-text("${itemName}")`)).toBeVisible();
+    await expect(this.getItemLocator(itemName)).toBeVisible();
   }
 
   async expectCartIsEmpty() {
@@ -81,7 +87,7 @@ export class CartPage {
     // Try multiple times in case cart is still updating
     for (let i = 0; i < 5; i++) {
       try {
-        await this.page.waitForSelector('#tbodyid tr:has(td)', { state: 'visible', timeout: 4000 });
+        await this.page.waitForSelector(this.cartItemsSelector, { state: 'visible', timeout: 4000 });
         const itemCount = await this.cartItems.count();
         if (itemCount > 0) {
           expect(itemCount).toBeGreaterThan(0);
@@ -104,20 +110,24 @@ export class CartPage {
   }
 
   async expectProductInCart(productName: string) {
-    await expect(this.page.locator(`#tbodyid:has-text("${productName}")`)).toBeVisible();
+    await expect(this.getItemLocator(productName)).toBeVisible();
   }
 
   async openPlaceOrderModal() {
     await this.placeOrderButton.click();
-    await this.page.getByRole('dialog', { name: 'Place order' }).waitFor({ state: 'visible' });
+    await this.placeOrderModal.waitFor({ state: 'visible' });
   }
 
   async getCartItemCount(): Promise<number> {
     return await this.cartItems.count();
   }
 
+  getItemLocator(itemName: string): Locator {
+    return this.page.locator(`#tbodyid:has-text("${itemName}")`);
+  }
+
   async getItemDetails(itemName: string): Promise<{ title: string; price: string }> {
-    const row = this.page.locator(`#tbodyid tr:has-text("${itemName}")`);
+    const row = this.getItemLocator(itemName);
     const title = await row.locator('td:nth-child(2)').textContent() || '';
     const price = await row.locator('td:nth-child(3)').textContent() || '';
     return { title, price };

@@ -1,4 +1,4 @@
-import { Page, Locator, expect } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 
 export class ContactForm {
   readonly page: Page;
@@ -40,10 +40,4 @@ export class ContactForm {
   async clickSendMessage() {
     await this.sendMessageButton.click();
   }
-
-//   async sendMessage(contactEmail: string, contactName: string, contactMessage: string) {
-//     await this.openModal();
-//     await this.fillMessageInfo(contactEmail, contactName, contactMessage);
-//     await this.clickSendMessage();
-//   }
 }
